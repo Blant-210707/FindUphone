@@ -2,8 +2,20 @@
 // offer: true muestra el producto en Ofertas. Puedes agregar todos los que quieras.
 // image debe ser la ruta de una sola imagen, por ejemplo: "images/phone.jpg".
 const products = [
-  // Ejemplo:
-  // { id: 1, name: "Galaxy A56", brand: "Samsung", ram: "8 GB", rom: "256 GB", price: 1399, image: "images/a56.jpg", offer: true, oldPrice: 1599, offerPrice: 1399, colors: "Negro, gris", camera: "50 MP + 12 MP + 5 MP", battery: "5000 mAh", description: "Pantalla AMOLED..." },
+  {
+    id: 1,
+    name: "realme P4 Power",
+    brand: "realme",
+    ram: "12 GB",
+    rom: "256 GB",
+    price: 0,
+    image: "images/realme-p4-power.jpg",
+    offer: false,
+    colors: "",
+    camera: "",
+    battery: "",
+    description: ""
+  }
 ];
 const STORE_WHATSAPP = "51914015379";
 let currentFilter = "Todos", featuredPage = 0;
