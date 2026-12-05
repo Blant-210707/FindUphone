@@ -25,3 +25,9 @@
 .hero-offer-label small{font-size:10px;letter-spacing:1px;color:#078da2;font-weight:800}.hero-offer-label strong{font-size:16px}.hero-offer-label b{font-size:19px}
 .benefits-bottom{margin:0;padding:24px 5%;justify-content:center;gap:clamp(18px,5vw,70px);background:#f6f9fb;flex-wrap:wrap}
 @media(max-width:720px){.hero h1{font-size:clamp(30px,8vw,38px);letter-spacing:-1px}.hero-art{height:auto;min-height:0;margin-top:18px}.hero-offer{min-height:260px;padding:16px}.hero-featured-image{max-height:230px}.hero-phone-placeholder{font-size:110px}.hero-offer-label{left:12px;bottom:12px;padding:9px 12px}.hero-offer-label strong{font-size:13px}.hero-offer-label b{font-size:16px}.benefits-bottom{padding:22px 15px;gap:14px}.benefits-bottom div{font-size:11px}}
+
+
+/* Bloque descriptivo y ofertas al final; el título principal permanece en su lugar. */
+.hero-bottom-copy{padding:28px 5% 12px;max-width:100%;box-sizing:border-box;background:#fff}
+.hero-bottom-copy p{font-size:20px;line-height:1.5;color:#38444e;max-width:720px;margin:0 0 22px}
+.hero-bottom-copy .hero-actions{margin:0 0 24px}
