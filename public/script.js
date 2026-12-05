@@ -5,7 +5,7 @@ const products = [
   {
     id: 1,
     name: "realme P4 Power",
-    brand: "realme",
+    brand: "REALME",
     ram: "12 GB",
     rom: "256 GB",
     price: 0,
