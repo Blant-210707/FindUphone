@@ -16,6 +16,20 @@ const products = [
     battery: "",
     description: ""
   }
+  {
+    id: 2,
+    name: "Infinix Note 60 Pro",
+    brand: "INFINIX",
+    ram: "8 GB",
+    rom: "256 GB",
+    price: 1900,
+    image: "images/infinix-note-60-pro.png",
+    offer: false,
+    colors: "",
+    camera: "",
+    battery: "",
+    description: ""
+  }
 ];
 const STORE_WHATSAPP = "51914015379";
 let currentFilter = "Todos", featuredPage = 0;
