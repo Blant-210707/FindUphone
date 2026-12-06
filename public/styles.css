@@ -31,3 +31,6 @@
 .hero-bottom-copy{padding:28px 5% 12px;max-width:100%;box-sizing:border-box;background:#fff}
 .hero-bottom-copy p{font-size:20px;line-height:1.5;color:#38444e;max-width:720px;margin:0 0 22px}
 .hero-bottom-copy .hero-actions{margin:0 0 24px}
+
+/* Marco navideño continuo, adaptable a pantalla */
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background-image:url("images/guirnalda-navidad.png");background-size:100% 100%;background-repeat:no-repeat;}
