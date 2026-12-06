@@ -10,6 +10,7 @@ const products = [
     rom: "256 GB",
     price: 0,
     image: "images/realme-p4-power.png",
+    detailPage: "realme-p4-power.html",
     offer: false,
     colors: "",
     camera: "",
@@ -24,6 +25,7 @@ const products = [
     rom: "256 GB",
     price: 1900,
     image: "images/infinix-note-60-pro.png",
+    detailPage: "infinix-note-60-pro.html",
     offer: false,
     colors: "",
     camera: "",
@@ -51,7 +53,7 @@ function render(){
  const featured=offers[0];const hero=document.getElementById("heroProduct");hero.innerHTML="";if(featured){hero.innerHTML=`<button class="hero-offer" type="button" data-product="${featured.id}" aria-label="Ver oferta de ${escapeHtml(featured.name)}">${featured.image?`<img class="hero-featured-image" src="${escapeHtml(featured.image)}" alt="${escapeHtml(featured.name)}">`:`<span class="hero-phone-placeholder">📱</span>`}<span class="hero-offer-label"><small>EN OFERTA</small><strong>${escapeHtml(featured.name)}</strong><b>${money(featured.offerPrice||featured.price)}</b></span></button>`;}
 }
 function renderFilters(){const filters=document.getElementById("filters"),brands=[...new Set(products.map(p=>p.brand).filter(Boolean))];filters.innerHTML=`<button class="filter ${currentFilter==="Todos"?"active":""}" data-filter="Todos">Todas las marcas</button>`+brands.map(b=>`<button class="filter ${currentFilter===b?"active":""}" data-filter="${escapeHtml(b)}">${escapeHtml(b)}</button>`).join("");filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{currentFilter=b.dataset.filter;render();});}
-function bindCards(){document.querySelectorAll("[data-product]").forEach(card=>{card.onclick=e=>{if(e.target.closest("a"))return;showDetails(Number(card.dataset.product));};card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDetails(Number(card.dataset.product));}};});}
+function bindCards(){document.querySelectorAll("[data-product]").forEach(card=>{const open=()=>{const p=products.find(x=>x.id===Number(card.dataset.product));if(p&&p.detailPage){window.location.href=p.detailPage;}else if(p){showDetails(p.id);}};card.onclick=e=>{if(e.target.closest("a"))return;open();};card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};});}
 function showDetails(id){const p=products.find(x=>x.id===id);if(!p)return;const panel=document.getElementById("productDetails");document.querySelector("main").hidden=true;document.querySelector("footer").hidden=true;document.querySelector(".floating-whatsapp").hidden=true;panel.hidden=false;panel.innerHTML=`<button class="details-close" type="button" id="detailsClose">← Volver al catálogo</button><div class="details-layout"><div class="details-image">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">`:'📱'}</div><div><small class="product-brand">${escapeHtml(p.brand)}</small><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.description||"")}</p><div class="details-price">${money(p.offer?p.offerPrice:p.price)}</div><dl><dt>RAM</dt><dd>${escapeHtml(p.ram||"No especificada")}</dd><dt>Almacenamiento</dt><dd>${escapeHtml(p.rom||"No especificado")}</dd><dt>Colores</dt><dd>${escapeHtml(p.colors||"Consultar disponibilidad")}</dd><dt>Cámara</dt><dd>${escapeHtml(p.camera||"No especificada")}</dd><dt>Batería</dt><dd>${escapeHtml(p.battery||"No especificada")}</dd></dl><a class="btn btn-cyan" target="_blank" rel="noopener" href="${whatsappUrl(`Hola, quiero consultar por ${p.name}.`)}">Consultar por WhatsApp</a></div></div>`;panel.scrollIntoView({behavior:"smooth"});document.getElementById("detailsClose").onclick=()=>{panel.hidden=true;document.querySelector("main").hidden=false;document.querySelector("footer").hidden=false;document.querySelector(".floating-whatsapp").hidden=false;document.getElementById("catalogo").scrollIntoView({behavior:"smooth"});};}
 searchInput.addEventListener("input",render);
 document.getElementById("featuredPrev").onclick=()=>{featuredPage--;render();};document.getElementById("featuredNext").onclick=()=>{featuredPage++;render();};
