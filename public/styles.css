@@ -33,20 +33,29 @@
 .hero-bottom-copy .hero-actions{margin:0 0 24px}
 
 
-/* Guirnalda navideña discreta: marco fino, sin cubrir contenido */
-body{position:relative}
-body::before,body::after{
-  content:"";position:fixed;left:0;right:0;height:18px;z-index:1000;
+/* Decoración navideña discreta: capa visual, no altera el menú ni el contenido */
+body::before{
+  content:"";
+  position:fixed;
+  inset:7px;
+  z-index:9999;
   pointer-events:none;
+  border:1px solid rgba(190,125,30,.8);
+  border-radius:3px;
   background:
-    radial-gradient(circle,#ffe9a6 0 2px,transparent 3px) 0 5px/48px 14px repeat-x,
-    linear-gradient(176deg,transparent 0 42%,#b77a23 44% 48%,transparent 51%) 0 0/100% 12px no-repeat;
-  filter:drop-shadow(0 0 2px #ffd76a);
+    radial-gradient(circle, #ffe9a0 0 2px, rgba(255,220,110,.35) 3px, transparent 7px) 0 0/52px 12px repeat-x,
+    radial-gradient(circle, #ffe9a0 0 2px, rgba(255,220,110,.28) 3px, transparent 7px) 0 100%/52px 12px repeat-x,
+    radial-gradient(circle, #ffe9a0 0 2px, rgba(255,220,110,.25) 3px, transparent 7px) 0 0/12px 52px repeat-y,
+    radial-gradient(circle, #ffe9a0 0 2px, rgba(255,220,110,.25) 3px, transparent 7px) 100% 0/12px 52px repeat-y;
+  opacity:.82;
 }
-body::before{top:0}
-body::after{bottom:0;transform:rotate(180deg)}
 @media(max-width:700px){
-  body::before,body::after{height:10px;background:
-    radial-gradient(circle,#ffe9a6 0 1.5px,transparent 2.5px) 0 3px/38px 8px repeat-x,
-    linear-gradient(176deg,transparent 0 42%,#b77a23 44% 48%,transparent 51%) 0 0/100% 8px no-repeat}
+  body::before{
+    inset:4px;
+    border-color:rgba(190,125,30,.55);
+    background:
+      radial-gradient(circle, #ffe9a0 0 1.5px, transparent 4px) 0 0/44px 7px repeat-x,
+      radial-gradient(circle, #ffe9a0 0 1.5px, transparent 4px) 0 100%/44px 7px repeat-x;
+    opacity:.7;
+  }
 }
