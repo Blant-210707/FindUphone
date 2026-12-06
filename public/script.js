@@ -15,7 +15,7 @@ const products = [
     camera: "",
     battery: "",
     description: ""
-  }
+  },
   {
     id: 2,
     name: "Infinix Note 60 Pro",
