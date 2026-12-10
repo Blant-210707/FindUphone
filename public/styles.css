@@ -62,3 +62,19 @@
 .checkout-status{font-size:13px;color:#33434d;line-height:1.5}
 .izipay-payment{margin-top:18px;min-height:160px}
 @media(max-width:720px){.cart-trigger{padding:8px 9px;font-size:12px}.cart-trigger span{display:none}.checkout-panel{padding:22px 17px}.checkout-fields{grid-template-columns:1fr}.cart-row{align-items:flex-start;flex-direction:column}.cart-qty{width:100%}}
+
+/* Ventana de compras confirmadas */
+.purchases-trigger{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:30px;padding:10px 14px;font-weight:750;cursor:pointer;white-space:nowrap}
+.purchases-trigger b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:#fff;color:#111;margin-left:4px}
+.purchases-modal[hidden]{display:none}
+.purchases-modal{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:18px}
+.purchases-backdrop{position:absolute;inset:0;background:#07111dcc}
+.purchases-panel{position:relative;background:#fff;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:20px;padding:28px;box-shadow:0 25px 90px #0005}
+.purchases-panel h2{margin:0 45px 8px 0;font-size:27px}
+.purchases-intro{font-size:13px;color:var(--muted);margin:0 0 18px}
+.purchase-card{padding:15px 0;border-bottom:1px solid var(--line)}
+.purchase-card-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}
+.purchase-status{font-size:11px;font-weight:800;color:#087a51;background:#e4f7ee;border-radius:20px;padding:6px 10px}
+.purchase-item{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+.purchase-meta{font-size:12px;color:var(--muted);margin-top:7px}
+@media(max-width:720px){.purchases-trigger{padding:8px 9px;font-size:12px}.purchases-panel{padding:22px 17px}.purchase-card-head{align-items:flex-start;flex-direction:column}}

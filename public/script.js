@@ -36,6 +36,8 @@ const products = [
 const STORE_WHATSAPP = "51914015379";
 let currentFilter = "Todos", featuredPage = 0;
 let cart = JSON.parse(localStorage.getItem("finduphone_cart") || "[]");
+let purchases = JSON.parse(localStorage.getItem("finduphone_purchases") || "[]");
+let pendingOrders = JSON.parse(localStorage.getItem("finduphone_pending_orders") || "[]");
 const catalogGrid=document.querySelector("#catalogGrid"), featuredGrid=document.querySelector("#featuredGrid"), searchInput=document.querySelector("#searchInput"), emptyState=document.querySelector("#emptyState");
 const PER_PAGE=10;
 function money(n){return "S/ "+Number(n||0).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -58,7 +60,45 @@ function bindCards(){document.querySelectorAll("[data-add-cart]").forEach(btn=>{
 function showDetails(id){const p=products.find(x=>x.id===id);if(!p)return;const panel=document.getElementById("productDetails");document.querySelector("main").hidden=true;document.querySelector("footer").hidden=true;document.querySelector(".floating-whatsapp").hidden=true;panel.hidden=false;panel.innerHTML=`<button class="details-close" type="button" id="detailsClose">← Volver al catálogo</button><div class="details-layout"><div class="details-image">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">`:'📱'}</div><div><small class="product-brand">${escapeHtml(p.brand)}</small><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.description||"")}</p><div class="details-price">${money(p.offer?p.offerPrice:p.price)}</div><dl><dt>RAM</dt><dd>${escapeHtml(p.ram||"No especificada")}</dd><dt>Almacenamiento</dt><dd>${escapeHtml(p.rom||"No especificado")}</dd><dt>Colores</dt><dd>${escapeHtml(p.colors||"Consultar disponibilidad")}</dd><dt>Cámara</dt><dd>${escapeHtml(p.camera||"No especificada")}</dd><dt>Batería</dt><dd>${escapeHtml(p.battery||"No especificada")}</dd></dl><a class="btn btn-cyan" target="_blank" rel="noopener" href="${whatsappUrl(`Hola, quiero consultar por ${p.name}.`)}">Consultar por WhatsApp</a></div></div>`;panel.scrollIntoView({behavior:"smooth"});document.getElementById("detailsClose").onclick=()=>{panel.hidden=true;document.querySelector("main").hidden=false;document.querySelector("footer").hidden=false;document.querySelector(".floating-whatsapp").hidden=false;document.getElementById("catalogo").scrollIntoView({behavior:"smooth"});};}
 
 function saveCart(){localStorage.setItem("finduphone_cart",JSON.stringify(cart));updateCartCount();}
-function updateCartCount(){const el=document.getElementById("cartCount");if(el)el.textContent=cart.reduce((n,x)=>n+x.quantity,0);}
+function updateCartCount(){const el=document.getElementById("cartCount");if(el)el.textContent=cart.reduce((n,x)=>n+x.quantity,0);const bought=document.getElementById("purchasesCount");if(bought)bought.textContent=purchases.length;}
+function savePurchases(){localStorage.setItem("finduphone_purchases",JSON.stringify(purchases));updateCartCount();}
+function savePendingOrders(){localStorage.setItem("finduphone_pending_orders",JSON.stringify(pendingOrders));}
+function renderPurchases(){
+ const box=document.getElementById("purchasesContents");if(!box)return;
+ if(!purchases.length){box.innerHTML='<p class="cart-empty">Todavía no tienes compras confirmadas.</p>';return;}
+ box.innerHTML=[...purchases].reverse().map(order=>{
+  const items=(order.items||[]).map(item=>`<div class="purchase-item"><span>${escapeHtml(item.name)} × ${Number(item.quantity)||1}</span><strong>${money((Number(item.unitPrice)||0)*(Number(item.quantity)||1))}</strong></div>`).join("");
+  return `<article class="purchase-card"><div class="purchase-card-head"><strong>Pedido ${escapeHtml(order.orderId)}</strong><span class="purchase-status">PAGADO</span></div>${items}<div class="purchase-meta">Total: ${money(order.amount)} · ${escapeHtml(order.date||"")}</div></article>`;
+ }).join("");
+}
+async function openPurchases(){document.getElementById("purchasesModal").hidden=false;document.body.classList.add("checkout-open");await refreshPendingPurchases();renderPurchases();}
+async function refreshPendingPurchases(){
+ for(const orderId of [...pendingOrders]){
+  try{const r=await fetch(`/api/orders/status?orderId=${encodeURIComponent(orderId)}`,{cache:"no-store"});if(!r.ok)continue;const data=await r.json();if(data.status==="PAID")applyPaidOrder(data);else if(data.status==="UNPAID"){pendingOrders=pendingOrders.filter(x=>x!==orderId);savePendingOrders();}}
+  catch{}
+ }
+}
+function closePurchases(){document.getElementById("purchasesModal").hidden=true;document.body.classList.remove("checkout-open");}
+function applyPaidOrder(order){
+ if(purchases.some(x=>x.orderId===order.orderId))return;
+ const bought=(order.items||[]).map(x=>({id:Number(x.id),name:x.name,quantity:Number(x.quantity)||1,unitPrice:Number(x.unitPrice)||0}));
+ for(const item of bought){const inCart=cart.find(x=>x.id===item.id);if(inCart){inCart.quantity=Math.max(0,inCart.quantity-item.quantity);}}
+ cart=cart.filter(x=>x.quantity>0);saveCart();
+ purchases.push({orderId:order.orderId,items:bought,amount:Number(order.amount)||0,date:new Date().toLocaleString("es-PE")});savePurchases();pendingOrders=pendingOrders.filter(x=>x!==order.orderId);savePendingOrders();
+}
+async function verifyReturnedOrder(orderId){
+ const status=document.getElementById("checkoutStatus");let attempts=0;
+ while(attempts<30){
+  attempts++;
+  try{const r=await fetch(`/api/orders/status?orderId=${encodeURIComponent(orderId)}`,{cache:"no-store"});const data=await r.json();
+   if(r.ok&&data.status==="PAID"){applyPaidOrder(data);document.getElementById("cartContents").innerHTML='<p class="cart-empty">¡Pago confirmado! Tu compra ya está en «Mis compras».</p>';status.textContent="Pago confirmado por Izipay. Los productos comprados se retiraron del carrito.";document.getElementById("checkoutForm").hidden=true;document.getElementById("izipayPayment").hidden=true;return;}
+   if(r.ok&&data.status==="UNPAID"){status.textContent="Izipay informa que el pago no fue aprobado. Tus productos siguen en el carrito.";return;}
+   status.textContent="Pago recibido. Esperando la confirmación segura de Izipay…";
+  }catch{status.textContent="No se pudo consultar el estado del pedido. Puedes revisarlo en unos momentos desde Mis compras.";}
+  await new Promise(resolve=>setTimeout(resolve,2000));
+ }
+ status.textContent="El pago todavía está pendiente de confirmación. No vuelvas a pagar; tus productos siguen en el carrito. Revisa Mis compras más tarde.";
+}
 function addToCart(id){
  const p=products.find(x=>x.id===Number(id));if(!p)return;
  const found=cart.find(x=>x.id===p.id);
@@ -84,6 +124,9 @@ function closeCart(){document.getElementById("checkoutModal").hidden=true;docume
 document.getElementById("cartTrigger").addEventListener("click",openCart);
 document.getElementById("checkoutClose").addEventListener("click",closeCart);
 document.querySelector("[data-close-checkout]").addEventListener("click",closeCart);
+document.getElementById("purchasesTrigger").addEventListener("click",openPurchases);
+document.getElementById("purchasesClose").addEventListener("click",closePurchases);
+document.querySelector("[data-close-purchases]").addEventListener("click",closePurchases);
 document.getElementById("checkoutForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!cart.length)return;
@@ -94,6 +137,7 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
   const response=await fetch("/api/payment/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart,customer})});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"No se pudo iniciar el pago.");
+  if(data.orderId&&!pendingOrders.includes(data.orderId)){pendingOrders.push(data.orderId);savePendingOrders();}
   document.getElementById("checkoutForm").hidden=true;
   status.textContent=`Pedido ${data.orderId}. Completa el pago en Izipay.`;
   const payment=document.getElementById("izipayPayment");payment.hidden=false;
@@ -106,7 +150,8 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
 });
 updateCartCount();
 const paymentParams=new URLSearchParams(location.search);
-if(paymentParams.get("pago")==="retorno"){const m=document.getElementById("checkoutModal");m.hidden=false;document.getElementById("cartContents").innerHTML="";document.getElementById("checkoutForm").hidden=true;document.getElementById("checkoutStatus").textContent="Izipay recibió tu retorno. Estamos verificando la notificación del pago antes de confirmar el pedido.";history.replaceState({},document.title,location.pathname);}
+if(paymentParams.get("pago")==="retorno"){const m=document.getElementById("checkoutModal");m.hidden=false;document.body.classList.add("checkout-open");document.getElementById("cartContents").innerHTML="";document.getElementById("checkoutForm").hidden=true;document.getElementById("izipayPayment").hidden=true;const orderId=paymentParams.get("pedido");document.getElementById("checkoutStatus").textContent="Izipay recibió tu retorno. Verificando el pago…";history.replaceState({},document.title,location.pathname);if(orderId)verifyReturnedOrder(orderId);else document.getElementById("checkoutStatus").textContent="No se recibió la referencia del pedido. No vuelvas a pagar; consulta el estado en Izipay.";}
+if(paymentParams.get("pago")==="pendiente"){const m=document.getElementById("checkoutModal");m.hidden=false;document.body.classList.add("checkout-open");document.getElementById("checkoutStatus").textContent="No se pudo verificar el retorno del pago. No vuelvas a pagar todavía; revisa el estado en Izipay.";history.replaceState({},document.title,location.pathname);}
 
 searchInput.addEventListener("input",render);
 document.getElementById("featuredPrev").onclick=()=>{featuredPage--;render();};document.getElementById("featuredNext").onclick=()=>{featuredPage++;render();};

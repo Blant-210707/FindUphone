@@ -101,14 +101,26 @@ async function handleReturn(request, env) {
   if (!env.IZIPAY_HMAC_KEY) return Response.redirect(new URL("/?pago=pendiente", request.url), 303);
   const form = await request.formData();
   const valid = await verifyHash(form, env.IZIPAY_HMAC_KEY);
-  let paid = false;
+  let orderId = "";
   if (valid) {
     try {
       const answer = JSON.parse(form.get("kr-answer"));
-      paid = answer?.orderStatus === "PAID";
+      orderId = typeof answer?.orderDetails?.orderId === "string" ? answer.orderDetails.orderId : "";
     } catch {}
   }
-  return Response.redirect(new URL(paid ? "/?pago=retorno" : "/?pago=pendiente", request.url), 303);
+  const destination = new URL(orderId ? "/?pago=retorno" : "/?pago=pendiente", request.url);
+  if (orderId) destination.searchParams.set("pedido", orderId);
+  return Response.redirect(destination, 303);
+}
+async function getOrderStatus(request, env) {
+  if (!env.DB) return json({ error: "Base de datos no disponible." }, 503);
+  const orderId = new URL(request.url).searchParams.get("orderId") || "";
+  if (!/^FU-[a-f0-9-]{20,}$/i.test(orderId)) return json({ error: "Pedido no válido." }, 400);
+  const row = await env.DB.prepare("SELECT order_id, status, amount_pennies, currency, items_json, created_at FROM orders WHERE order_id = ? LIMIT 1").bind(orderId).first();
+  if (!row) return json({ error: "Pedido no encontrado." }, 404);
+  let items = [];
+  try { items = JSON.parse(row.items_json || "[]"); } catch {}
+  return json({ orderId: row.order_id, status: row.status, amount: Number(row.amount_pennies || 0) / 100, currency: row.currency, items, createdAt: row.created_at });
 }
 export default {
   async fetch(request, env) {
@@ -116,6 +128,7 @@ export default {
     if (request.method === "POST" && url.pathname === "/api/payment/create") return createPayment(request, env);
     if (request.method === "POST" && url.pathname === "/api/payment/ipn") return handleIpn(request, env);
     if (request.method === "POST" && url.pathname === "/api/payment/return") return handleReturn(request, env);
+    if (request.method === "GET" && url.pathname === "/api/orders/status") return getOrderStatus(request, env);
     if (url.pathname === "/admin.61056581210707") return env.ASSETS.fetch(new URL("/index.html", request.url));
     return env.ASSETS.fetch(request);
   }

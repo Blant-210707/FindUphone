@@ -16,6 +16,7 @@
       <a class="active" href="#inicio">Inicio</a><a href="#catalogo">Celulares</a><a href="#ofertas">Ofertas</a><a href="#footer">Soporte</a>
     </nav>
     <button class="cart-trigger" id="cartTrigger" type="button" aria-label="Abrir carrito">🛒 <span>Carrito</span> <b id="cartCount">0</b></button>
+    <button class="purchases-trigger" id="purchasesTrigger" type="button">Mis compras <b id="purchasesCount">0</b></button>
     <a class="header-whatsapp" id="headerWhatsApp" href="#">◉ <span>Escríbenos por WhatsApp</span></a>
   </header>
 
@@ -72,6 +73,15 @@
       </form>
       <div id="izipayPayment" class="izipay-payment" hidden></div>
       <p class="checkout-status" id="checkoutStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="purchases-modal" id="purchasesModal" hidden aria-modal="true" role="dialog" aria-labelledby="purchasesTitle">
+    <div class="purchases-backdrop" data-close-purchases></div>
+    <div class="purchases-panel">
+      <button class="checkout-close" type="button" id="purchasesClose" aria-label="Cerrar">×</button>
+      <h2 id="purchasesTitle">Mis compras</h2>
+      <p class="purchases-intro">Aquí aparecen los pedidos confirmados por Izipay en este dispositivo.</p>
+      <div id="purchasesContents"></div>
     </div>
   </section>
   <footer id="footer"><div class="footer-brand">Find<span class="cyan">Uphone</span></div><p>Celulares y accesorios. Atención directa por WhatsApp.</p><div class="footer-links"><a href="#catalogo">Catálogo</a><a id="footerWhatsApp" href="#">WhatsApp</a></div><small>© <span id="year"></span> FindUphone · Los precios y el stock pueden variar.</small></footer>
