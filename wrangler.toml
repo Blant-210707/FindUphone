@@ -6,3 +6,12 @@ compatibility_date = "2026-12-04"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
+
+# Antes de desplegar, crea una base D1 y reemplaza database_id.
+# Ejecuta: npx wrangler d1 create finduphone-orders
+# Luego: npx wrangler d1 execute finduphone-orders --remote --file=./schema.sql
+#
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "finduphone-orders"
+# database_id = "REEMPLAZAR_CON_EL_ID_REAL"

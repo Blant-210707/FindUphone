@@ -1,10 +1,122 @@
+const IZIPAY_API = "https://api.micuentaweb.pe/api-payment/V4/Charge/CreatePayment";
+const CATALOG = {
+  1: { name: "realme P4 Power", price: 1500 },
+  2: { name: "Infinix Note 60 Pro", price: 1900 }
+};
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+const hex = (buffer) => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function hmacHex(secret, value) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+}
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let out = 0;
+  for (let i = 0; i < a.length; i++) out |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return out === 0;
+}
+async function verifyHash(form, secret) {
+  const answer = form.get("kr-answer");
+  const received = form.get("kr-hash");
+  if (!answer || !received) return false;
+  return safeEqual((await hmacHex(secret, answer)).toLowerCase(), received.toLowerCase());
+}
+function validCustomer(c) {
+  const required = ["firstName","lastName","email","phoneNumber","identityCode","address","city","state","zipCode"];
+  return c && required.every(k => typeof c[k] === "string" && c[k].trim().length > 0 && c[k].length <= 140)
+    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)
+    && /^[0-9]{8,12}$/.test(c.identityCode);
+}
+async function createPayment(request, env) {
+  if (!env.IZIPAY_USERNAME || !env.IZIPAY_PASSWORD || !env.IZIPAY_PUBLIC_KEY) {
+    return json({ error: "Faltan secretos de Izipay en Cloudflare Workers." }, 503);
+  }
+  if (!env.DB) return json({ error: "Falta configurar la base de datos D1 para registrar pedidos." }, 503);
+  const body = await request.json().catch(() => null);
+  if (!body || !Array.isArray(body.items) || !validCustomer(body.customer)) return json({ error: "Revisa los productos y los datos del comprador." }, 400);
+
+  const normalized = [];
+  let total = 0;
+  for (const item of body.items) {
+    const product = CATALOG[Number(item.id)];
+    const quantity = Number(item.quantity);
+    if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) return json({ error: "El carrito contiene un producto o cantidad no válida." }, 400);
+    normalized.push({ id: Number(item.id), name: product.name, quantity, unitPrice: product.price });
+    total += product.price * quantity;
+  }
+  if (!total || total > 200000) return json({ error: "El total del pedido no es válido." }, 400);
+
+  const orderId = `FU-${crypto.randomUUID()}`;
+  const c = body.customer;
+  await env.DB.prepare("INSERT INTO orders (order_id, status, amount_pennies, currency, customer_email, items_json, created_at) VALUES (?, 'PENDING', ?, 'PEN', ?, ?, datetime('now'))")
+    .bind(orderId, total * 100, c.email.trim(), JSON.stringify(normalized)).run();
+
+  const payload = {
+    amount: total * 100,
+    currency: "PEN",
+    orderId,
+    customer: {
+      email: c.email.trim(),
+      billingDetails: {
+        firstName: c.firstName.trim(), lastName: c.lastName.trim(),
+        phoneNumber: c.phoneNumber.trim(), identityType: "DNI",
+        identityCode: c.identityCode.trim(), address: c.address.trim(),
+        country: "PE", city: c.city.trim(), state: c.state.trim(),
+        zipCode: c.zipCode.trim()
+      }
+    }
+  };
+  const authorization = "Basic " + btoa(`${env.IZIPAY_USERNAME}:${env.IZIPAY_PASSWORD}`);
+  const gatewayResponse = await fetch(IZIPAY_API, {
+    method: "POST",
+    headers: { "Authorization": authorization, "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const result = await gatewayResponse.json().catch(() => ({}));
+  if (!gatewayResponse.ok || result.status !== "SUCCESS" || !result.answer?.formToken) {
+    await env.DB.prepare("UPDATE orders SET status = 'TOKEN_ERROR' WHERE order_id = ?").bind(orderId).run();
+    console.error("Izipay CreatePayment failed", result.status, result.answer?.errorCode, result.answer?.errorMessage);
+    return json({ error: "Izipay no pudo generar el formulario. Verifica tus credenciales de prueba y la afiliación." }, 502);
+  }
+  return json({ orderId, formToken: result.answer.formToken, publicKey: env.IZIPAY_PUBLIC_KEY });
+}
+async function handleIpn(request, env) {
+  if (!env.IZIPAY_PASSWORD || !env.DB) return new Response("Configuration error", { status: 503 });
+  const form = await request.formData();
+  if (!await verifyHash(form, env.IZIPAY_PASSWORD)) return new Response("Invalid signature", { status: 400 });
+  let answer;
+  try { answer = JSON.parse(form.get("kr-answer")); } catch { return new Response("Invalid answer", { status: 400 }); }
+  const orderId = answer?.orderDetails?.orderId;
+  const status = answer?.orderStatus;
+  const transaction = answer?.transactions?.[0];
+  if (!orderId || !["PAID", "UNPAID"].includes(status)) return new Response("Invalid payment data", { status: 400 });
+  await env.DB.prepare("UPDATE orders SET status = ?, transaction_uuid = ?, updated_at = datetime('now') WHERE order_id = ?")
+    .bind(status, transaction?.uuid || null, orderId).run();
+  return new Response("OK", { status: 200 });
+}
+async function handleReturn(request, env) {
+  if (!env.IZIPAY_HMAC_KEY) return Response.redirect(new URL("/?pago=pendiente", request.url), 303);
+  const form = await request.formData();
+  const valid = await verifyHash(form, env.IZIPAY_HMAC_KEY);
+  let paid = false;
+  if (valid) {
+    try {
+      const answer = JSON.parse(form.get("kr-answer"));
+      paid = answer?.orderStatus === "PAID";
+    } catch {}
+  }
+  return Response.redirect(new URL(paid ? "/?pago=retorno" : "/?pago=pendiente", request.url), 303);
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    // Entrega la página principal para la ruta privada del panel.
-    if (url.pathname === "/admin.61056581210707") {
-      return env.ASSETS.fetch(new URL("/index.html", request.url));
-    }
+    if (request.method === "POST" && url.pathname === "/api/payment/create") return createPayment(request, env);
+    if (request.method === "POST" && url.pathname === "/api/payment/ipn") return handleIpn(request, env);
+    if (request.method === "POST" && url.pathname === "/api/payment/return") return handleReturn(request, env);
+    if (url.pathname === "/admin.61056581210707") return env.ASSETS.fetch(new URL("/index.html", request.url));
     return env.ASSETS.fetch(request);
   }
 };

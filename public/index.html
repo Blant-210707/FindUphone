@@ -15,6 +15,7 @@
     <nav class="nav">
       <a class="active" href="#inicio">Inicio</a><a href="#catalogo">Celulares</a><a href="#ofertas">Ofertas</a><a href="#footer">Soporte</a>
     </nav>
+    <button class="cart-trigger" id="cartTrigger" type="button" aria-label="Abrir carrito">🛒 <span>Carrito</span> <b id="cartCount">0</b></button>
     <a class="header-whatsapp" id="headerWhatsApp" href="#">◉ <span>Escríbenos por WhatsApp</span></a>
   </header>
 
@@ -47,6 +48,32 @@
     <div class="benefits benefits-bottom"><div><b>ϟ</b> Respuesta rápida</div><div><b>◇</b> Stock actualizado</div><div><b>✓</b> Compra segura <small>vía WhatsApp</small></div></div>
   </main>
   <section id="productDetails" class="product-details" hidden></section>
+  <section class="checkout-modal" id="checkoutModal" hidden aria-modal="true" role="dialog" aria-labelledby="checkoutTitle">
+    <div class="checkout-backdrop" data-close-checkout></div>
+    <div class="checkout-panel">
+      <button class="checkout-close" type="button" id="checkoutClose" aria-label="Cerrar">×</button>
+      <h2 id="checkoutTitle">Tu carrito</h2>
+      <div id="cartContents"></div>
+      <form id="checkoutForm" class="checkout-form">
+        <h3>Datos para el pago</h3>
+        <div class="checkout-fields">
+          <label>Nombre<input name="firstName" autocomplete="given-name" required maxlength="80"></label>
+          <label>Apellidos<input name="lastName" autocomplete="family-name" required maxlength="80"></label>
+          <label>Correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+          <label>Celular<input name="phoneNumber" type="tel" autocomplete="tel" required maxlength="20"></label>
+          <label>DNI<input name="identityCode" inputmode="numeric" required minlength="8" maxlength="12"></label>
+          <label>Dirección<input name="address" autocomplete="street-address" required maxlength="120"></label>
+          <label>Ciudad<input name="city" autocomplete="address-level2" required maxlength="60"></label>
+          <label>Departamento<input name="state" autocomplete="address-level1" required maxlength="60"></label>
+          <label>Código postal<input name="zipCode" autocomplete="postal-code" required maxlength="12"></label>
+        </div>
+        <p class="checkout-note">Tus datos se usarán para procesar el pago. El pago se realizará en el formulario seguro de Izipay.</p>
+        <button class="btn btn-cyan checkout-pay" id="checkoutPay" type="submit">Continuar al pago</button>
+      </form>
+      <div id="izipayPayment" class="izipay-payment" hidden></div>
+      <p class="checkout-status" id="checkoutStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
   <footer id="footer"><div class="footer-brand">Find<span class="cyan">Uphone</span></div><p>Celulares y accesorios. Atención directa por WhatsApp.</p><div class="footer-links"><a href="#catalogo">Catálogo</a><a id="footerWhatsApp" href="#">WhatsApp</a></div><small>© <span id="year"></span> FindUphone · Los precios y el stock pueden variar.</small></footer>
   <div class="floating-whatsapp"><a id="floatingWhatsApp" href="#" aria-label="Contactar por WhatsApp">◉</a></div>
   <script src="script.js"></script>
