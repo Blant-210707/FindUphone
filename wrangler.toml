@@ -1,4 +1,4 @@
-name = "tecnomovil-catalogo"
+name = "finduphone"
 main = "worker.js"
 compatibility_date = "2026-12-04"
 
@@ -11,7 +11,7 @@ run_worker_first = true
 # Ejecuta: npx wrangler d1 create finduphone-orders
 # Luego: npx wrangler d1 execute finduphone-orders --remote --file=./schema.sql
 #
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "finduphone-orders"
-# database_id = "REEMPLAZAR_CON_EL_ID_REAL"
+[[d1_databases]]
+binding = "DB"
+database_name = "finduphone-orders"
+database_id = "eb4dde9d-27fa-427f-88e4-e443210425a6"
