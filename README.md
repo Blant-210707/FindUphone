@@ -1,5 +1,5 @@
 # FindUphone
 
-Catálogo de celulares con carrito e integración inicial de Izipay para Cloudflare Workers.
+Tienda estática servida mediante Cloudflare Workers, con pagos Izipay y pedidos centralizados en Cloudflare D1.
 
-Consulta `IZIPAY-INSTALACION.md` antes de desplegar. La integración necesita secretos de Izipay TEST y una base Cloudflare D1; no incluye claves ni credenciales privadas.
+Consulta `IZIPAY-INSTALACION.md` para configurar D1, los secretos de Izipay, la IPN y el panel privado de administración.

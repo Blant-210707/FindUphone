@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><title>Administración · FindUphone</title>
+  <style>
+    :root{font-family:Inter,system-ui,Arial,sans-serif;color:#17202b;background:#f4f6f9}*{box-sizing:border-box}body{margin:0}.top{background:#101923;color:white;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}.top b{font-size:21px}.wrap{max-width:1200px;margin:32px auto;padding:0 18px}.panel{background:white;border:1px solid #e4e8ee;border-radius:16px;padding:22px;box-shadow:0 8px 28px #1420330a}.login{max-width:440px;margin:8vh auto}.field{display:flex;gap:10px;margin-top:14px}.field input{flex:1;min-width:0;padding:12px;border:1px solid #cbd3dd;border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:#ed6b36;color:white;padding:12px 18px;font-weight:700;cursor:pointer}.btn.secondary{background:#263747}.muted{color:#687586}.error{color:#b42318;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat{background:white;border:1px solid #e4e8ee;border-radius:12px;padding:18px}.stat small{color:#697586}.stat strong{display:block;font-size:24px;margin-top:5px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0;flex-wrap:wrap}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:13px 12px;border-bottom:1px solid #edf0f3;vertical-align:top;font-size:14px}th{font-size:12px;text-transform:uppercase;color:#657184;background:#fafbfc}.status{display:inline-block;padding:5px 9px;border-radius:30px;background:#fff2df;color:#9a5a00;font-size:11px;font-weight:800}.status.PAID{background:#e5f7ef;color:#13734b}.status.UNPAID,.status.TOKEN_ERROR{background:#fdecec;color:#a52b2b}.items{color:#596579;line-height:1.5}.customer{line-height:1.55}.customer small{color:#687586}.empty{text-align:center;padding:32px;color:#687586}.hidden{display:none!important}.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:#687586;font-size:13px}@media(max-width:650px){.stats{grid-template-columns:1fr}.top{padding:16px}.wrap{margin:18px auto}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <header class="top"><b>FindUphone · Administración</b><a href="/" style="color:white">Volver a la tienda</a></header>
+  <main class="wrap">
+    <section id="login" class="panel login">
+      <h1>Acceso administrador</h1><p class="muted">Introduce el token privado configurado en Cloudflare para consultar los pedidos.</p>
+      <form id="loginForm"><div class="field"><input id="token" type="password" autocomplete="current-password" placeholder="Token de administrador" required><button class="btn">Entrar</button></div></form>
+      <p id="loginError" class="error"></p>
+    </section>
+    <section id="dashboard" class="hidden">
+      <div class="toolbar"><div><h1 style="margin:0">Pedidos y ventas</h1><p class="muted" style="margin:6px 0 0">Pedidos registrados en la base de datos central de FindUphone.</p></div><button id="logout" class="btn secondary">Cerrar sesión</button></div>
+      <div class="stats"><div class="stat"><small>Pedidos registrados</small><strong id="totalOrders">0</strong></div><div class="stat"><small>Pedidos pagados</small><strong id="paidOrders">0</strong></div><div class="stat"><small>Importe pagado (según estado Izipay)</small><strong id="paidAmount">S/ 0.00</strong></div></div>
+      <div class="panel"><div class="toolbar"><b>Todos los pedidos</b><button id="refresh" class="btn secondary">Actualizar</button></div><div id="orders" class="table-wrap"><p class="empty">Cargando pedidos…</p></div><div class="bottom"><span id="pageInfo"></span><div><button id="prev" class="btn secondary">Anterior</button> <button id="next" class="btn secondary">Siguiente</button></div></div></div>
+      <p class="muted" style="font-size:12px">Los datos personales de los compradores son confidenciales. No compartas este panel ni el token de acceso.</p>
+    </section>
+  </main>
+  <script src="admin.js"></script>
+</body></html>

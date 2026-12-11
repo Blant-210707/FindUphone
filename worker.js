@@ -51,8 +51,13 @@ async function createPayment(request, env) {
 
   const orderId = `FU-${crypto.randomUUID()}`;
   const c = body.customer;
-  await env.DB.prepare("INSERT INTO orders (order_id, status, amount_pennies, currency, customer_email, items_json, created_at) VALUES (?, 'PENDING', ?, 'PEN', ?, ?, datetime('now'))")
-    .bind(orderId, total * 100, c.email.trim(), JSON.stringify(normalized)).run();
+  await env.DB.prepare(`INSERT INTO orders
+    (order_id, status, amount_pennies, currency, customer_email, customer_first_name, customer_last_name,
+     customer_phone, customer_identity_code, customer_address, customer_city, customer_state, customer_zip_code,
+     items_json, created_at)
+    VALUES (?, 'PENDING', ?, 'PEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
+    .bind(orderId, total * 100, c.email.trim(), c.firstName.trim(), c.lastName.trim(), c.phoneNumber.trim(),
+      c.identityCode.trim(), c.address.trim(), c.city.trim(), c.state.trim(), c.zipCode.trim(), JSON.stringify(normalized)).run();
 
   const payload = {
     amount: total * 100,
@@ -112,6 +117,45 @@ async function handleReturn(request, env) {
   if (orderId) destination.searchParams.set("pedido", orderId);
   return Response.redirect(destination, 303);
 }
+
+async function handleAdminOrders(request, env) {
+  if (!env.ADMIN_TOKEN) return json({ error: "Falta configurar ADMIN_TOKEN en Cloudflare Workers." }, 503);
+  const authorization = request.headers.get("Authorization") || "";
+  const supplied = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!safeEqual(supplied, env.ADMIN_TOKEN)) return json({ error: "No autorizado." }, 401);
+  if (!env.DB) return json({ error: "Base de datos no disponible." }, 503);
+  const url = new URL(request.url);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "50", 10) || 50));
+  const offset = Math.max(0, Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0);
+  const result = await env.DB.prepare(`SELECT order_id, status, amount_pennies, currency, customer_email,
+    customer_first_name, customer_last_name, customer_phone, customer_identity_code, customer_address,
+    customer_city, customer_state, customer_zip_code, items_json, transaction_uuid, created_at, updated_at
+    FROM orders ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(limit, offset).all();
+  const summary = await env.DB.prepare(`SELECT COUNT(*) AS total,
+    SUM(CASE WHEN status = 'PAID' THEN 1 ELSE 0 END) AS paid_count,
+    SUM(CASE WHEN status = 'PAID' THEN amount_pennies ELSE 0 END) AS paid_amount_pennies
+    FROM orders`).first();
+  const orders = (result.results || []).map(row => {
+    let items = [];
+    try { items = JSON.parse(row.items_json || "[]"); } catch {}
+    return {
+      orderId: row.order_id, status: row.status,
+      amount: Number(row.amount_pennies || 0) / 100, currency: row.currency,
+      customer: {
+        firstName: row.customer_first_name || "", lastName: row.customer_last_name || "",
+        email: row.customer_email || "", phone: row.customer_phone || "",
+        identityCode: row.customer_identity_code || "", address: row.customer_address || "",
+        city: row.customer_city || "", state: row.customer_state || "", zipCode: row.customer_zip_code || ""
+      },
+      items, transactionUuid: row.transaction_uuid || "", createdAt: row.created_at, updatedAt: row.updated_at
+    };
+  });
+  return json({ orders, total: Number(summary?.total || 0), summary: {
+    paidCount: Number(summary?.paid_count || 0),
+    paidAmount: Number(summary?.paid_amount_pennies || 0) / 100
+  }, limit, offset });
+}
+
 async function getOrderStatus(request, env) {
   if (!env.DB) return json({ error: "Base de datos no disponible." }, 503);
   const orderId = new URL(request.url).searchParams.get("orderId") || "";
@@ -129,7 +173,8 @@ export default {
     if (request.method === "POST" && url.pathname === "/api/payment/ipn") return handleIpn(request, env);
     if (request.method === "POST" && url.pathname === "/api/payment/return") return handleReturn(request, env);
     if (request.method === "GET" && url.pathname === "/api/orders/status") return getOrderStatus(request, env);
-    if (url.pathname === "/admin.61056581210707") return env.ASSETS.fetch(new URL("/index.html", request.url));
+    if (request.method === "GET" && url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
+    if (url.pathname === "/admin.61056581210707") return env.ASSETS.fetch(new URL("/admin.html", request.url));
     return env.ASSETS.fetch(request);
   }
 };

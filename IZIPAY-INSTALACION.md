@@ -1,31 +1,65 @@
-# Integración Izipay para FindUphone
+# FindUphone: Izipay, pedidos centrales y panel de administración
 
-## Qué se añadió
-- Carrito básico y formulario de datos del comprador.
-- Endpoint Worker `POST /api/payment/create` que calcula el importe desde un catálogo fijo en servidor y solicita `formToken` a Izipay.
-- Endpoint `POST /api/payment/ipn` que valida `kr-hash` con la contraseña API REST y actualiza el pedido en D1.
-- Endpoint `POST /api/payment/return` que valida el retorno del navegador con la clave HMAC-SHA-256.
-- Esquema D1 para guardar pedidos.
+## Qué incluye
+- El pago Izipay se crea en el Worker y el importe se calcula en el servidor.
+- La IPN valida `kr-hash` y actualiza el pedido en D1.
+- D1 guarda el pedido y los datos de contacto/facturación del comprador.
+- `GET /api/admin/orders` devuelve los pedidos solo con `Authorization: Bearer <ADMIN_TOKEN>`.
+- El panel privado se abre en `https://TU-DOMINIO/admin.61056581210707`.
+- El historial «Mis compras» de la tienda sigue siendo local al navegador. El panel de administración es el registro central.
 
-## Antes de desplegar
-1. **Rota las credenciales de producción expuestas en capturas.** No uses las claves que aparecieron en la conversación.
-2. En el Back Office, usa credenciales de TEST para las primeras pruebas. Configura en Cloudflare Workers estos secretos:
-   - `IZIPAY_USERNAME`: identificador de usuario API REST de tu tienda.
-   - `IZIPAY_PASSWORD`: contraseña API REST de TEST.
-   - `IZIPAY_PUBLIC_KEY`: clave pública de TEST.
-   - `IZIPAY_HMAC_KEY`: clave HMAC-SHA-256 de TEST.
-3. Crea D1: `npx wrangler d1 create finduphone-orders`.
-4. Copia el `database_id` que devuelve el comando y descomenta/ajusta el bloque `[[d1_databases]]` en `wrangler.toml`, usando `binding = "DB"`.
-5. Aplica el esquema: `npx wrangler d1 execute finduphone-orders --remote --file=./schema.sql`.
-6. Configura la IPN en el Back Office, en Configuración → Reglas de notificaciones → URL de notificación al final del pago:
+## Configuración inicial en Cloudflare
+
+1. Rota las credenciales de Izipay que se expusieron en capturas. No reutilices esos valores.
+2. Crea una base D1:
+   `npx wrangler d1 create finduphone-orders`
+3. Copia el `database_id` devuelto y configura en `wrangler.toml`:
+
+   ```toml
+   [[d1_databases]]
+   binding = "DB"
+   database_name = "finduphone-orders"
+   database_id = "TU_DATABASE_ID"
+   ```
+
+4. Para una base nueva, crea las tablas:
+   `npx wrangler d1 execute finduphone-orders --remote --file=./schema.sql`
+
+   Si ya tenías creada la tabla `orders` con el esquema anterior, ejecuta UNA SOLA VEZ:
+   `npx wrangler d1 execute finduphone-orders --remote --file=./migration_add_customer_details.sql`
+   No ejecutes la migración anterior sobre una base nueva creada con el `schema.sql` actualizado.
+
+5. Configura los secretos del Worker (usa credenciales de TEST para las pruebas):
+   - `IZIPAY_USERNAME`: usuario/identificador API REST.
+   - `IZIPAY_PASSWORD`: contraseña API REST del entorno correspondiente.
+   - `IZIPAY_PUBLIC_KEY`: clave pública JavaScript del mismo entorno.
+   - `IZIPAY_HMAC_KEY`: clave HMAC-SHA-256 del mismo entorno, para validar el retorno.
+   - `ADMIN_TOKEN`: token largo, aleatorio y privado para entrar al panel administrador.
+
+   Puedes crear el token localmente con un generador criptográficamente seguro y cargarlo con:
+   `npx wrangler secret put ADMIN_TOKEN`
+
+   Nunca pongas `ADMIN_TOKEN`, contraseñas REST ni HMAC en `public/`, HTML o JavaScript del navegador.
+
+6. En el Back Office Izipay, configura la URL de notificación al final del pago:
    `https://TU-DOMINIO/api/payment/ipn`
-7. Añade los secretos con `npx wrangler secret put NOMBRE_DEL_SECRETO` (uno por cada nombre de arriba), o desde la sección Settings → Variables and Secrets del Worker.
-8. Despliega con `npx wrangler deploy`.
+7. Despliega:
+   `npx wrangler deploy`
 
-## Importante
-- El backend rechaza el pago si no hay D1 o faltan secretos.
-- Los importes y nombres de productos se calculan en `worker.js`, no se confía en precios enviados por el navegador.
-- El catálogo inicial del backend contiene los productos id 1 y 2, con precios S/ 1,500 y S/ 1,900. Si cambias precios o productos en `public/script.js`, actualiza también `CATALOG` en `worker.js`.
-- El formulario recoge DNI y datos de facturación. No solicites ni almacenes datos de tarjeta; Izipay los captura en su formulario.
-- La confirmación definitiva del pedido debe basarse en el estado IPN `PAID` guardado en D1, no solo en el retorno del navegador.
-- Esta integración es una base inicial para pruebas. Antes de aceptar pagos reales, realiza transacciones de prueba aprobadas y rechazadas, revisa las notificaciones IPN en el Back Office y confirma con Izipay que la modalidad de credenciales y endpoint corresponde a tu afiliación.
+## Panel de administración
+
+- URL: `https://TU-DOMINIO/admin.61056581210707`
+- Introduce el valor de `ADMIN_TOKEN`.
+- Muestra pedidos, estado Izipay, importe, productos, fecha y datos del comprador.
+- La API devuelve hasta 50 pedidos por página (máximo 100).
+- El token solo se conserva en memoria mientras la página está abierta; al cerrar o recargar, se vuelve a solicitar.
+
+## Seguridad y operación
+- No solicites ni almacenes datos de tarjeta. Izipay captura esos datos en su formulario seguro.
+- El estado pagado debe provenir de la IPN validada y guardada en D1, no del mensaje de retorno del navegador.
+- Los datos de comprador (incluido DNI y dirección) son datos personales: restringe el acceso, usa el panel solo en equipos confiables y define un periodo de conservación.
+- Este panel es un primer panel operativo, no un sistema completo de usuarios/roles ni de emisión de comprobantes.
+- Antes de aceptar pagos reales, valida con Izipay que las credenciales, URL IPN y modalidad de afiliación son las correctas. Prueba pagos aprobados y rechazados en TEST.
+
+## Catálogo
+El catálogo del servidor está definido en `CATALOG` dentro de `worker.js`. Actualiza allí los identificadores, nombres y precios cuando modifiques el catálogo de `public/script.js`; no confíes en los precios enviados por el navegador.
