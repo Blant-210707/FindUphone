@@ -4,12 +4,12 @@
 const products = [
   {
     id: 1,
-    name: "Nada 🗣️",
-    brand: "nothing",
+    name: "AdriMagic 12s pro",
+    brand: "AddriMagic",
     ram: "115 GB",
     rom: "803 GB",
     price: 10,
-    image: "images/realme-p4-power.png",
+    image: "images/adri.png",
     detailPage: "realme-p4-power.html",
     offer: false,
     colors: "",
