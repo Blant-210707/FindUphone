@@ -4,6 +4,21 @@
 const products = [
   {
     id: 1,
+    name: "Nada 🗣️",
+    brand: "nothing",
+    ram: "115 GB",
+    rom: "803 GB",
+    price: 10,
+    image: "images/realme-p4-power.png",
+    detailPage: "realme-p4-power.html",
+    offer: false,
+    colors: "",
+    camera: "",
+    battery: "",
+    description: ""
+  },
+  {
+    id: 2,
     name: "realme P4 Power",
     brand: "REALME",
     ram: "12 GB",
@@ -18,7 +33,7 @@ const products = [
     description: ""
   },
   {
-    id: 2,
+    id: 3,
     name: "Infinix Note 60 Pro",
     brand: "INFINIX",
     ram: "8 GB",
