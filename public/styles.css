@@ -1712,13 +1712,17 @@ img {
     }
 }
 
-.brand-icon {
-    transform: translate(13px, -5.8px) !important;
+/* COORDENADAS INDEPENDIENTES DEL LOGO */
+/* PC: X positivo = derecha; Y positivo = abajo */
+@media (min-width:721px) {
+    .brand-icon {
+        transform: translate(13px, -5.8px);
+    }
 }
 
-/* Corrección: alinear el ícono del logo en móvil */
-@media(max-width:720px){
-    .brand-icon{
-        transform:none!important;
+/* CELULAR: modifica estos valores sin afectar al logo de PC */
+@media (max-width:720px) {
+    .brand-icon {
+        transform: translate(15px, -7.8px);
     }
 }
