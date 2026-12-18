@@ -83,3 +83,20 @@
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 img{max-width:100%}
 @media(max-width:720px){.header>*{min-width:0}.brand>span{white-space:nowrap}.nav{width:100%;max-width:100%}}
+
+/* Restaurar los textos del carrito y compras en el encabezado móvil. */
+@media(max-width:720px){
+  .header{gap:6px;padding-left:10px;padding-right:10px}
+  .cart-trigger{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:7px 8px}
+  .cart-trigger span{display:inline}
+  .purchases-trigger{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:7px 8px}
+  .purchases-trigger b{font-size:11px}
+}
+@media(max-width:420px){
+  .header{gap:4px;padding-left:7px;padding-right:7px}
+  .brand{font-size:15px;gap:5px}
+  .brand-icon{width:30px;height:30px;flex-basis:30px}
+  .cart-trigger,.purchases-trigger{font-size:10px;padding:6px 6px}
+  .cart-trigger b,.purchases-trigger b{min-width:19px;height:19px;font-size:10px}
+  .menu-toggle{font-size:22px;padding:3px 0}
+}
