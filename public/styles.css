@@ -102,7 +102,7 @@ img{max-width:100%}
     flex:0 0 46px;
     object-fit:contain;
     position:relative;
-    transform:translate(10px,-20px);
+    transform:translate(10px,-100px);
   }
   .cart-trigger,.purchases-trigger{font-size:10px;padding:6px 6px}
   .cart-trigger b,.purchases-trigger b{min-width:19px;height:19px;font-size:10px}
