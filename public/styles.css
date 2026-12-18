@@ -1731,8 +1731,8 @@ img {
 }
 
 .floating-whatsapp img {
-    width: 27px;
-    height: 27px;
+    width: 30px;
+    height: 30px;
     object-fit: contain;
     display: block;
 }
