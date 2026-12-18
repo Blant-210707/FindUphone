@@ -95,16 +95,15 @@ img{max-width:100%}
 @media(max-width:420px){
   .header{gap:4px;padding-left:7px;padding-right:7px}
   .brand{font-size:15px;gap:5px}
-  .brand-icon {
-    display: block;
-    width: 46px;
-    height: 42px;
-    flex: 0 0 46px;
-    object-fit: contain;
-    position: relative;
-    left: 10px;
-    top: -20px;
-}
+  .brand-icon{
+    display:block;
+    width:46px;
+    height:42px;
+    flex:0 0 46px;
+    object-fit:contain;
+    position:relative;
+    transform:translate(10px,-20px);
+  }
   .cart-trigger,.purchases-trigger{font-size:10px;padding:6px 6px}
   .cart-trigger b,.purchases-trigger b{min-width:19px;height:19px;font-size:10px}
   .menu-toggle{font-size:22px;padding:3px 0}
