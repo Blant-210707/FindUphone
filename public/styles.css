@@ -1723,6 +1723,6 @@ img {
 /* CELULAR: modifica estos valores sin afectar al logo de PC */
 @media (max-width:720px) {
     .brand-icon {
-        transform: translate(13px, -5.8px);
+        transform: translate(8px, -3.8px);
     }
 }
