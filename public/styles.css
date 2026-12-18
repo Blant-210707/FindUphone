@@ -95,7 +95,14 @@ img{max-width:100%}
 @media(max-width:420px){
   .header{gap:4px;padding-left:7px;padding-right:7px}
   .brand{font-size:15px;gap:5px}
-  .brand-icon{width:30px;height:30px;flex-basis:30px}
+  .brand-icon {
+    display: block;
+    width: 46px;
+    height: 42px;
+    flex: 0 0 46px;
+    object-fit: contain;
+    object-position: center;
+}
   .cart-trigger,.purchases-trigger{font-size:10px;padding:6px 6px}
   .cart-trigger b,.purchases-trigger b{min-width:19px;height:19px;font-size:10px}
   .menu-toggle{font-size:22px;padding:3px 0}
