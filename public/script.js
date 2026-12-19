@@ -4,7 +4,7 @@
 const products = [
   {
     id: 1,
-    name: "Motorola SIgnature 27",
+    name: "Motorola Signature 27",
     brand: "MOTOROLA",
     ram: "12 GB",
     rom: "512 GB",
@@ -42,10 +42,10 @@ const products = [
     image: "images/infinix-note-60-pro.png",
     detailPage: "infinix-note-60-pro.html",
     offer: false,
-    colors: "",
-    camera: "",
-    battery: "",
-    description: ""
+    colors: "Orange, Black, Blue, Silver",
+    camera: "50MP",
+    battery: "6000mAh",
+    description: "Lo más nuevi y futurista de la gama media. Camara ultra HD + Pantalla trasera LED"
   }
 ];
 const STORE_WHATSAPP = "51914015379";
