@@ -1,8 +1,8 @@
 const IZIPAY_API = "https://api.micuentaweb.pe/api-payment/V4/Charge/CreatePayment";
 const CATALOG = {
-  1: { name: "AdriMagic 12s pro", price: 10 },
-  2: { name: "realme P4 Power", price: 1500 },
-  3: { name: "Infinix Note 60 Pro", price: 1900 }
+  1: { name: "Motorola Signature 27", price: 6899 },
+  2: { name: "Realme P4 Power", price: 1279 },
+  3: { name: "Infinix Note 60 Pro", price: 1899 }
 };
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
