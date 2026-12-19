@@ -10,7 +10,7 @@ const products = [
     rom: "512 GB",
     price: 6899,
     image: "images/adri.png",
-    detailPage: "realme-p4-power.html",
+    detailPage: "",
     offer: false,
     colors: "",
     camera: "",
