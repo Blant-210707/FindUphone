@@ -45,7 +45,7 @@ const products = [
     colors: "Orange, Black, Blue, Silver",
     camera: "50MP",
     battery: "6000mAh",
-    description: "Lo más nuevi y futurista de la gama media. Camara ultra HD + Pantalla trasera LED"
+    description: "Lo más nuevo y futurista de la gama media. Camara ultra HD + Pantalla trasera LED"
   }
 ];
 const STORE_WHATSAPP = "51914015379";
