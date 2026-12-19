@@ -3,33 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d14">
   <title>Infinix Note 60 Pro | FindUphone</title>
   <link rel="stylesheet" href="styles.css">
   <style>
-    .individual-detail{max-width:1100px;margin:36px auto;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
-    .individual-detail .photo{background:#eefaff;border-radius:24px;padding:28px;text-align:center}
-    .individual-detail img{width:100%;max-height:520px;object-fit:contain}
-    .individual-detail h1{font-size:clamp(28px,4vw,44px);margin:12px 0}
-    .individual-detail .spec-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
-    .individual-detail .spec{border:1px solid #e4e7eb;border-radius:12px;padding:14px}
-    .individual-detail .spec small{display:block;color:#64717c;margin-bottom:6px}
-    .back-link{display:inline-block;margin:24px 5%;text-decoration:none;color:inherit;font-weight:700}
-    @media(max-width:700px){.individual-detail{grid-template-columns:1fr;margin:12px auto;padding:18px}}
+    :root{--fu-red:#ff4058;--fu-ink:#080d14;--fu-blue:#0b3f78;--fu-muted:#687581;--fu-soft:#effaff}
+    body{margin:0;background:#fff;color:#111923;font-family:Arial,Helvetica,sans-serif}
+    .announcement{display:block;background:var(--fu-red);color:#111;text-align:center;padding:10px 14px;font-size:13px;font-weight:800;letter-spacing:.1px}
+    .detail-header{min-height:76px;padding:0 clamp(16px,4vw,58px);background:var(--fu-ink);display:flex;align-items:center;gap:16px;color:#fff;position:relative;z-index:5}
+    .detail-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-size:20px;font-weight:900;white-space:nowrap;margin-right:auto}
+    .detail-brand img{width:38px;height:38px;object-fit:contain}
+    .detail-brand .brand-accent{color:var(--fu-red)}
+    .detail-actions{display:flex;align-items:center;gap:9px}
+    .detail-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #59616c;border-radius:24px;color:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+    .detail-action b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--fu-red);color:#fff;font-size:12px}
+    .detail-menu{width:42px;height:42px;border:0;background:transparent;color:#fff;font-size:27px;cursor:pointer}
+    .detail-nav{display:none;position:absolute;right:18px;top:68px;min-width:190px;padding:10px;background:#101722;border:1px solid #293342;border-radius:12px;box-shadow:0 12px 30px #0004}
+    .detail-nav.open{display:grid}.detail-nav a{padding:12px;color:#fff;text-decoration:none;border-radius:8px}.detail-nav a:hover{background:#202c3b}
+    .back-link{display:inline-block;margin:28px clamp(18px,6vw,90px) 4px;text-decoration:none;color:#17202a;font-weight:800;font-size:17px}
+    .individual-detail{max-width:1160px;margin:18px auto 70px;padding:24px clamp(18px,4vw,42px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,68px);align-items:center}
+    .individual-detail .photo{background:linear-gradient(145deg,#f1fbff,#e8f8ff);border-radius:28px;padding:clamp(18px,4vw,42px);display:grid;place-items:center;min-height:420px}
+    .individual-detail .photo img{display:block;width:100%;max-height:510px;object-fit:contain}
+    .product-brand{display:inline-block;color:#07899a;font-size:13px;font-weight:900;letter-spacing:1.4px;margin-bottom:8px}
+    .individual-detail h1{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-1.3px;margin:8px 0 16px;color:#111923}
+    .product-intro{font-size:16px;line-height:1.65;color:#5b6671;margin:0 0 24px;max-width:570px}
+    .spec-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
+    .spec{border:1px solid #e5e9ed;border-radius:15px;padding:16px;background:#fff;min-height:65px;box-shadow:0 4px 14px #11130a05}
+    .spec small{display:block;color:#7b8792;font-size:12px;margin-bottom:8px}.spec strong{font-size:16px;color:#17212b}
+    .detail-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.detail-cta .btn{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:0 22px;border-radius:28px;text-decoration:none;font-weight:800}
+    .detail-cta .btn-cyan{background:var(--fu-red);color:#fff;box-shadow:0 7px 18px #ff405833}.detail-cta .btn-outline{border:1px solid #dce2e8;color:#18212b}
+    .floating-whatsapp{position:fixed;right:22px;bottom:24px;z-index:20}
+    .floating-whatsapp a{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#19c76a;box-shadow:0 5px 18px #0003}
+    .floating-whatsapp img{width:34px;height:34px;object-fit:contain}
+    @media(max-width:720px){.detail-header{min-height:68px;padding:0 14px;gap:7px}.detail-brand{font-size:18px}.detail-brand img{width:34px;height:34px}.detail-actions{gap:6px}.detail-action{min-height:38px;padding:0 10px;font-size:12px}.detail-action span{display:none}.detail-menu{width:34px;font-size:25px}.detail-nav{top:62px}.back-link{margin:22px 20px 0;font-size:16px}.individual-detail{grid-template-columns:1fr;margin:12px auto 55px;padding:12px 18px;gap:26px}.individual-detail .photo{min-height:0;padding:18px;border-radius:22px}.individual-detail .photo img{max-height:390px}.individual-detail section{padding:0 2px}.product-intro{font-size:15px}.spec-list{gap:10px;margin:20px 0}.spec{padding:13px}.floating-whatsapp{right:16px;bottom:18px}.floating-whatsapp a{width:56px;height:56px}.floating-whatsapp img{width:31px;height:31px}}
+    @media(max-width:390px){.detail-action{padding:0 8px}.detail-brand{font-size:16px}.detail-brand img{width:30px;height:30px}.detail-actions{gap:4px}}
   </style>
 </head>
 <body>
+  <div class="announcement">Ofertas especiales · Consulta disponibilidad por WhatsApp</div>
+  <header class="detail-header">
+    <a class="detail-brand" href="index.html#inicio" aria-label="FindUphone inicio"><img src="images/finduphone-icon.png" alt=""><span>Find<span class="brand-accent">Uphone</span></span></a>
+    <div class="detail-actions">
+      <a class="detail-action" href="index.html#catalogo" aria-label="Ir al carrito">🛒 <span>Carrito</span> <b>0</b></a>
+      <a class="detail-action" href="index.html#catalogo"><span>Mis compras</span> <b>0</b></a>
+    </div>
+    <button class="detail-menu" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="detail-nav"><a href="index.html#inicio">Inicio</a><a href="index.html#catalogo">Celulares</a><a href="index.html#ofertas">Ofertas</a><a href="index.html#footer">Soporte</a></nav>
+  </header>
   <a class="back-link" href="index.html#catalogo">← Volver al catálogo</a>
   <main class="individual-detail">
     <div class="photo"><img src="images/infinix-note-60-pro.png" alt="Infinix Note 60 Pro"></div>
     <section>
       <small class="product-brand">INFINIX</small>
       <h1>Infinix Note 60 Pro</h1>
-      <p>Personaliza esta página en su propio archivo HTML: descripción, imágenes, colores, especificaciones y diseño.</p>
+      <p class="product-intro">Descubre el Infinix Note 60 Pro. Consulta con nuestro equipo la disponibilidad, colores y configuración antes de realizar tu compra.</p>
       <div class="spec-list">
-        <div class="spec"><small>RAM</small>8 GB</div><div class="spec"><small>Almacenamiento</small>256 GB</div><div class="spec"><small>Colores</small>Editar aquí</div><div class="spec"><small>Cámara</small>Editar aquí</div>
+        <div class="spec"><small>RAM</small><strong>8 GB</strong></div>
+        <div class="spec"><small>Almacenamiento</small><strong>256 GB</strong></div>
+        <div class="spec"><small>Colores</small><strong>Consultar disponibilidad</strong></div>
+        <div class="spec"><small>Cámara</small><strong>Consultar especificaciones</strong></div>
       </div>
-      <a class="btn btn-cyan" href="https://wa.me/51914015379?text=Hola%2C%20quiero%20consultar%20por%20Infinix%20Note%2060%20Pro">Consultar por WhatsApp</a>
+      <div class="detail-cta"><a class="btn btn-cyan" href="https://wa.me/51914015379?text=Hola%2C%20quiero%20consultar%20por%20Infinix%20Note%2060%20Pro" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="btn btn-outline" href="index.html#catalogo">Ver más celulares</a></div>
     </section>
   </main>
+  <div class="floating-whatsapp"><a href="https://wa.me/51914015379?text=Hola%2C%20quiero%20consultar%20por%20Infinix%20Note%2060%20Pro" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp"><img src="images/whatsapp-blanco.png" alt="WhatsApp"></a></div>
+  <script>const menu=document.querySelector('.detail-menu'),nav=document.querySelector('.detail-nav');menu.addEventListener('click',()=>{const opened=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(opened));});</script>
 </body>
 </html>
