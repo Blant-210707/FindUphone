@@ -15,3 +15,8 @@ run_worker_first = true
 binding = "DB"
 database_name = "finduphone-orders"
 database_id = "eb4dde9d-27fa-427f-88e4-e443210425a6"
+
+# Bucket opcional para fotos de perfil de reseñas. Crear con: npx wrangler r2 bucket create finduphone-review-media
+[[r2_buckets]]
+binding = "REVIEW_MEDIA"
+bucket_name = "finduphone-review-media"

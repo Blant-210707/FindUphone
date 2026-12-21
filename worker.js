@@ -31,6 +31,66 @@ function validCustomer(c) {
     && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)
     && /^[0-9]{8,12}$/.test(c.identityCode);
 }
+
+const REVIEW_PRODUCTS = { 1: "Motorola Signature 27", 2: "Realme P4 Power", 3: "Infinix Note 60 Pro" };
+const REVIEW_MAX_IMAGE = 2 * 1024 * 1024;
+function cleanText(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+async function listReviews(request, env) {
+  if (!env.DB) return json({ error: "Base de datos no disponible." }, 503);
+  const productId = Number(new URL(request.url).searchParams.get("productId"));
+  if (!REVIEW_PRODUCTS[productId]) return json({ error: "Producto no válido." }, 400);
+  const rows = await env.DB.prepare("SELECT id, product_id, name, avatar_key, rating, comment, created_at FROM reviews WHERE product_id = ? AND status = 'APPROVED' ORDER BY created_at DESC LIMIT 100").bind(productId).all();
+  const summary = await env.DB.prepare("SELECT COUNT(*) AS count, AVG(rating) AS average FROM reviews WHERE product_id = ? AND status = 'APPROVED'").bind(productId).first();
+  const reviews = (rows.results || []).map(r => ({ id:r.id, productId:r.product_id, name:r.name, avatarUrl:r.avatar_key ? `/api/reviews/avatar/${encodeURIComponent(r.avatar_key)}` : "", rating:r.rating, comment:r.comment, createdAt:r.created_at }));
+  return json({ reviews, count:Number(summary?.count || 0), average: summary?.count ? Math.round(Number(summary.average)*10)/10 : 5 });
+}
+async function createReview(request, env) {
+  if (!env.DB) return json({ error: "Base de datos no disponible." }, 503);
+  const body = await request.json().catch(() => null);
+  if (!body || body.website) return json({ error: "Solicitud no válida." }, 400);
+  const productId = Number(body.productId), name = cleanText(body.name, 50), email = cleanText(body.email, 120).toLowerCase();
+  const comment = cleanText(body.comment, 1200), rating = Number(body.rating);
+  if (!REVIEW_PRODUCTS[productId] || name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 3) return json({ error: "Completa correctamente todos los campos." }, 400);
+  let avatarKey = null;
+  if (body.avatar) {
+    if (!env.REVIEW_MEDIA) return json({ error: "Las fotos aún no están habilitadas. Puedes enviar tu reseña sin foto." }, 503);
+    const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(body.avatar);
+    if (!match) return json({ error: "La foto debe ser JPG, PNG o WEBP." }, 400);
+    const binary = atob(match[2]);
+    if (binary.length > REVIEW_MAX_IMAGE) return json({ error: "La foto supera el límite de 2 MB." }, 400);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    avatarKey = `${crypto.randomUUID()}.${match[1]}`;
+    await env.REVIEW_MEDIA.put(avatarKey, bytes, { httpMetadata: { contentType: `image/${match[1]}` } });
+  }
+  await env.DB.prepare("INSERT INTO reviews (product_id,name,email,avatar_key,rating,comment,status) VALUES (?,?,?,?,?,?,'PENDING')")
+    .bind(productId,name,email,avatarKey,rating,comment).run();
+  return json({ message: "Tu reseña fue enviada y aparecerá cuando sea aprobada." }, 201);
+}
+async function getReviewAvatar(key, env) {
+  if (!env.REVIEW_MEDIA || !/^[a-f0-9-]{36}\.(jpg|jpeg|png|webp)$/i.test(key)) return new Response("Not found", {status:404});
+  const obj = await env.REVIEW_MEDIA.get(key);
+  if (!obj) return new Response("Not found", {status:404});
+  const headers = new Headers(); obj.writeHttpMetadata(headers); headers.set("Cache-Control","public, max-age=86400"); headers.set("X-Content-Type-Options","nosniff");
+  return new Response(obj.body,{headers});
+}
+async function adminReviews(request, env) {
+  if (!env.ADMIN_TOKEN) return json({error:"Falta configurar ADMIN_TOKEN."},503);
+  const auth=request.headers.get("Authorization")||"", supplied=auth.startsWith("Bearer ")?auth.slice(7):"";
+  if(!safeEqual(supplied,env.ADMIN_TOKEN)) return json({error:"No autorizado."},401);
+  if(!env.DB) return json({error:"Base de datos no disponible."},503);
+  if(request.method==="GET") {
+    const rows=await env.DB.prepare("SELECT id,product_id,name,email,avatar_key,rating,comment,status,created_at FROM reviews ORDER BY created_at DESC LIMIT 300").all();
+    return json({reviews:(rows.results||[]).map(r=>({...r,avatarUrl:r.avatar_key?`/api/reviews/avatar/${encodeURIComponent(r.avatar_key)}`:""}))});
+  }
+  const body=await request.json().catch(()=>null), id=Number(body?.id), status=body?.status;
+  if(!Number.isInteger(id)||id<1||!['APPROVED','REJECTED','DELETE'].includes(status)) return json({error:"Acción no válida."},400);
+  const row=await env.DB.prepare("SELECT avatar_key FROM reviews WHERE id=?").bind(id).first();
+  if(!row) return json({error:"Reseña no encontrada."},404);
+  if(status==='DELETE') { await env.DB.prepare("DELETE FROM reviews WHERE id=?").bind(id).run(); if(row.avatar_key&&env.REVIEW_MEDIA) await env.REVIEW_MEDIA.delete(row.avatar_key); }
+  else await env.DB.prepare("UPDATE reviews SET status=? WHERE id=?").bind(status,id).run();
+  return json({ok:true});
+}
+
 async function createPayment(request, env) {
   if (!env.IZIPAY_USERNAME || !env.IZIPAY_PASSWORD || !env.IZIPAY_PUBLIC_KEY) {
     return json({ error: "Faltan secretos de Izipay en Cloudflare Workers." }, 503);
@@ -128,10 +188,20 @@ async function handleAdminOrders(request, env) {
   const url = new URL(request.url);
   const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "50", 10) || 50));
   const offset = Math.max(0, Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0);
-  const result = await env.DB.prepare(`SELECT order_id, status, amount_pennies, currency, customer_email,
+  const requestedStatus = (url.searchParams.get("status") || "ALL").toUpperCase();
+  const allowedStatuses = ["ALL", "PAID", "PENDING", "UNPAID"];
+  const statusFilter = allowedStatuses.includes(requestedStatus) ? requestedStatus : "ALL";
+  const where = statusFilter === "ALL" ? "" : " WHERE status = ?";
+  const query = `SELECT order_id, status, amount_pennies, currency, customer_email,
     customer_first_name, customer_last_name, customer_phone, customer_identity_code, customer_address,
     customer_city, customer_state, customer_zip_code, items_json, transaction_uuid, created_at, updated_at
-    FROM orders ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(limit, offset).all();
+    FROM orders${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`;
+  const result = statusFilter === "ALL"
+    ? await env.DB.prepare(query).bind(limit, offset).all()
+    : await env.DB.prepare(query).bind(statusFilter, limit, offset).all();
+  const filteredCount = statusFilter === "ALL"
+    ? await env.DB.prepare("SELECT COUNT(*) AS total FROM orders").first()
+    : await env.DB.prepare("SELECT COUNT(*) AS total FROM orders WHERE status = ?").bind(statusFilter).first();
   const summary = await env.DB.prepare(`SELECT COUNT(*) AS total,
     SUM(CASE WHEN status = 'PAID' THEN 1 ELSE 0 END) AS paid_count,
     SUM(CASE WHEN status = 'PAID' THEN amount_pennies ELSE 0 END) AS paid_amount_pennies
@@ -151,7 +221,7 @@ async function handleAdminOrders(request, env) {
       items, transactionUuid: row.transaction_uuid || "", createdAt: row.created_at, updatedAt: row.updated_at
     };
   });
-  return json({ orders, total: Number(summary?.total || 0), summary: {
+  return json({ orders, total: Number(filteredCount?.total || 0), summary: {
     paidCount: Number(summary?.paid_count || 0),
     paidAmount: Number(summary?.paid_amount_pennies || 0) / 100
   }, limit, offset });
@@ -175,6 +245,10 @@ export default {
     if (request.method === "POST" && url.pathname === "/api/payment/return") return handleReturn(request, env);
     if (request.method === "GET" && url.pathname === "/api/orders/status") return getOrderStatus(request, env);
     if (request.method === "GET" && url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
+    if (request.method === "GET" && url.pathname === "/api/reviews") return listReviews(request, env);
+    if (request.method === "POST" && url.pathname === "/api/reviews") return createReview(request, env);
+    if (url.pathname.startsWith("/api/reviews/avatar/")) return getReviewAvatar(decodeURIComponent(url.pathname.split("/").pop()), env);
+    if (url.pathname === "/api/admin/reviews" && (request.method === "GET" || request.method === "POST")) return adminReviews(request, env);
     if (url.pathname === "/admin.61056581210707") return env.ASSETS.fetch(new URL("/admin.html", request.url));
     return env.ASSETS.fetch(request);
   }

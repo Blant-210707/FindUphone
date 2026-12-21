@@ -24,7 +24,7 @@
     <section class="hero" id="inicio">
       <div class="hero-copy">
         <div class="eyebrow"><span class="dot"></span> Tecnología a tu alcance</div>
-        <h1>Tu próximo celular<br />está <span class="cyan">aquí.</span></h1>
+        <h1 id="adminSecretTitle"><span class="secret-word" data-secret="1">Tu</span> <span class="secret-word" data-secret="2">próximo</span> <span class="secret-word" data-secret="3">celular</span><br />está <span class="cyan secret-word" data-secret="4">aquí.</span></h1>
       </div>
       <div class="hero-art" id="heroProduct"></div>
     </section>
@@ -90,6 +90,24 @@
         <img src="/images/whatsapp-blanco.png" alt="WhatsApp">
     </a>
 </div>
+  <script src="reviews.js"></script>
   <script src="script.js"></script>
+<script>
+(() => {
+  const words = [...document.querySelectorAll('#adminSecretTitle .secret-word')];
+  let step = 0, resetTimer;
+  words.forEach((word, index) => word.addEventListener('click', () => {
+    clearTimeout(resetTimer);
+    if (index === step) {
+      step++;
+      if (step === 4) { step = 0; window.location.href = '/admin.html'; return; }
+      resetTimer = setTimeout(() => { step = 0; }, 5000);
+    } else {
+      step = index === 0 ? 1 : 0;
+      resetTimer = setTimeout(() => { step = 0; }, 5000);
+    }
+  }));
+})();
+</script>
 </body>
 </html>
