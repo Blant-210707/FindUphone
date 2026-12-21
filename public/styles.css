@@ -1770,3 +1770,14 @@ body.modal-scroll-locked{position:fixed;overflow:hidden;width:100%;left:0;right:
   .checkout-panel h2,.purchases-panel h2{font-size:20px}
   .purchase-card-head strong{font-size:13px}
 }
+
+
+/* Selector de variantes de color en la tarjeta del Infinix */
+.product-color-swatches{display:flex;align-items:center;gap:7px;margin:9px 0 12px;min-height:22px}
+.product-color-dot{width:22px;height:22px;flex:0 0 22px;padding:2px;border:1px solid transparent;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;transition:border-color .18s ease,transform .18s ease}
+.product-color-dot span{display:block;width:16px;height:16px;border-radius:50%;background:var(--swatch-color);border:1px solid #00000020}
+.product-color-dot.is-selected{border-color:#263746;transform:scale(1.08)}
+.product-color-dot:focus-visible{outline:2px solid #1689a0;outline-offset:2px}
+.product-image{opacity:1;transition:opacity .28s ease}
+.product-image.color-image-fading{opacity:0}
+@media(max-width:720px){.product-color-swatches{gap:6px;margin:8px 0 10px}.product-color-dot{width:21px;height:21px;flex-basis:21px}.product-color-dot span{width:15px;height:15px}}
