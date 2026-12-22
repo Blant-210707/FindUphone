@@ -62,9 +62,9 @@ function productCard(p){
  const price=p.offer&&p.offerPrice?`<div class="price"><del>${money(p.oldPrice)}</del> ${money(p.offerPrice)}</div>`:`<div class="price">${money(p.price)}</div>`;
  const hasInfinixColors=p.id===3;
  const image=p.image?`<img class="product-image" data-card-product-image="${p.id}" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">`:`<span class="product-emoji">📱</span>`;
- const swatches=hasInfinixColors?`<div class="product-color-swatches" role="group" aria-label="Seleccionar color de ${escapeHtml(p.name)}">${[
+ const swatches=hasInfinixColors?`<div class="product-color-swatches" role="group" aria-label="Seleccionar color de ${escapeHtml(p.name)}"><button class="product-color-arrow" type="button" data-color-step="-1" data-product-color="${p.id}" aria-label="Color anterior">‹</button>${[
   ["F18646","#F18646","Naranja"],["2D519C","#2D519C","Azul"],["9D9996","#9D9996","Gris"],["5F4C43","#5F4C43","Marrón"],["DFDFDF","#DFDFDF","Blanco"],["242627","#242627","Negro"]
- ].map(([code,hex,label],i)=>`<button class="product-color-dot ${i===0?"is-selected":""}" type="button" data-product-color="${p.id}" data-color-code="${code}" data-color-label="${label}" aria-label="${label}" aria-pressed="${i===0}"><span style="--swatch-color:${hex}"></span></button>`).join("")}</div>`:"";
+ ].map(([code,hex,label],i)=>`<button class="product-color-dot ${i===0?"is-selected":""}" type="button" data-product-color="${p.id}" data-color-code="${code}" data-color-label="${label}" aria-label="${label}" aria-pressed="${i===0}"><span style="--swatch-color:${hex}"></span></button>`).join("")}<button class="product-color-arrow" type="button" data-color-step="1" data-product-color="${p.id}" aria-label="Color siguiente">›</button></div>`:"";
  return `<article class="product-card" data-product="${p.id}" tabindex="0" role="button" aria-label="Ver detalles de ${escapeHtml(p.name)}"><div class="product-visual">${image}${p.offer?'<span class="product-tag">Oferta</span>':''}</div><div class="product-info"><small class="product-brand">${escapeHtml(p.brand)}</small><h3>${escapeHtml(p.name)}</h3><div class="specs">${escapeHtml((p.ram||"")+" RAM · "+(p.rom||"")+" ROM")}</div>${price}<div class="review-product-stars" data-review-card="${p.id}">★★★★★ <small>5.0 · 0 reseñas</small></div>${swatches}<button class="add-cart-btn" type="button" data-add-cart="${p.id}">Añadir al carrito</button><a class="wa-product" target="_blank" rel="noopener" href="${whatsappUrl(`Hola, estoy interesado/a en ${p.name}. ¿Está disponible?`)}">Consultar por WhatsApp</a></div></article>`;
 }
 function render(){
@@ -80,6 +80,15 @@ function render(){
 }
 function renderFilters(){const filters=document.getElementById("filters"),brands=[...new Set(products.map(p=>p.brand).filter(Boolean))];filters.innerHTML=`<button class="filter ${currentFilter==="Todos"?"active":""}" data-filter="Todos">Todas las marcas</button>`+brands.map(b=>`<button class="filter ${currentFilter===b?"active":""}" data-filter="${escapeHtml(b)}">${escapeHtml(b)}</button>`).join("");filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{currentFilter=b.dataset.filter;render();});}
 function bindCards(){
+ document.querySelectorAll("[data-color-step]").forEach(arrow=>{arrow.onclick=e=>{
+  e.preventDefault();e.stopPropagation();
+  const group=arrow.closest(".product-color-swatches");
+  const dots=[...(group?.querySelectorAll(".product-color-dot")||[])];
+  if(!dots.length)return;
+  const current=Math.max(0,dots.findIndex(dot=>dot.classList.contains("is-selected")));
+  const step=Number(arrow.dataset.colorStep)||1;
+  dots[(current+step+dots.length)%dots.length].click();
+ };});
  document.querySelectorAll("[data-add-cart]").forEach(btn=>{btn.onclick=e=>{e.stopPropagation();addToCart(btn.dataset.addCart);};});
  document.querySelectorAll("[data-product-color]").forEach(btn=>{btn.onclick=e=>{
   e.preventDefault();e.stopPropagation();

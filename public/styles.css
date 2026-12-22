@@ -1781,3 +1781,12 @@ body.modal-scroll-locked{position:fixed;overflow:hidden;width:100%;left:0;right:
 .product-image{opacity:1;transition:opacity .28s ease}
 .product-image.color-image-fading{opacity:0}
 @media(max-width:720px){.product-color-swatches{gap:6px;margin:8px 0 10px}.product-color-dot{width:21px;height:21px;flex-basis:21px}.product-color-dot span{width:15px;height:15px}}
+
+/* Flechas discretas para recorrer los colores */
+.product-color-arrow{
+ width:19px;height:24px;flex:0 0 19px;padding:0;border:0;background:transparent;
+ color:#59636b;font:400 25px/1 Arial,sans-serif;display:grid;place-items:center;
+ cursor:pointer;border-radius:4px;transition:color .16s ease,transform .16s ease
+}
+.product-color-arrow:hover{color:#111;transform:scale(1.12)}
+.product-color-arrow:focus-visible{outline:2px solid #1689a0;outline-offset:2px}
